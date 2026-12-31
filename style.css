@@ -95,20 +95,6 @@ h4 { margin: 16px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink2); 
 .sw[aria-checked='true'] .knob { left: 20px; background: var(--gold); }
 .sw:hover .swlabel { color: var(--ink); }
 
-/* 판 위 안내: 상태 순서와 누르는 법 */
-.legend {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
-  margin-top: 10px; font-size: 13px; color: var(--ink2);
-}
-.legend .chain, .legend .how { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.legend em { font-style: normal; color: var(--ink3); margin: 0 2px; }
-.legend .how { color: var(--ink2); }
-.sv { display: inline-block; width: 13px; height: 13px; border-radius: 2px; box-sizing: border-box; }
-.sv.own { border: 1px solid var(--ink2); background: rgba(242, 239, 231, 0.35); }
-.sv.plan { border: 2px dashed var(--gold); background: rgba(227, 199, 122, 0.18); }
-.sv.miss { border: 1px dashed var(--ink3); background: var(--sunk); }
-.ms { width: 13px; height: 18px; flex: none; color: var(--ink); margin: 0 1px; }
-
 /* 피로도·안 뽑음 줄 */
 .setrows {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px;
@@ -150,19 +136,27 @@ h4 { margin: 16px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink2); 
 .xk { right: 0; top: 0; width: 17px; height: 17px; border-bottom-left-radius: 3px; font-family: var(--font); font-size: 11px; line-height: 17px; text-align: center; color: var(--note); }
 /* 4성 · 상시 · 기본: ×2(금색)·✕(주황)와 헷갈리지 않게 회색, 꺼진 칸에서도 흐리게 하지 않는다 */
 .xg { left: 0; top: 0; padding: 0 3px; border-bottom-right-radius: 3px; font-family: var(--font); font-size: 10px; line-height: 14px; letter-spacing: -0.02em; color: var(--ink2); }
-.tile:hover .face { border-color: var(--gold); }
 .tile.off .face img { filter: grayscale(1); opacity: 0.22; }
 .tile.off .face .fc.none { opacity: 0.4; }
 .tile.off .face { border-style: dashed; }
 .tile.off .tname { color: var(--ink3); }
 .tile.off .x2 { opacity: 0.4; }
-/* 뽑을 예정: 색은 그대로, 금색 점선 테두리와 금색 이름 */
-.tile.plan .face { border: 2px dashed var(--gold); }
+/* 뽑을 예정: 색은 그대로, 금색 테두리와 금색 이름, 왼쪽 아래 "예정" 딱지 */
+.xp {
+  position: absolute; left: 0; bottom: 0; padding: 0 4px; border-top-right-radius: 3px;
+  background: var(--gold); color: #2a2414;
+  font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; letter-spacing: -0.02em;
+}
+.tile.plan .face { border-color: var(--gold); }
 .tile.plan .tname { color: var(--gold); }
-.tile.plan:hover .face { border-color: var(--gold); border-style: solid; }
 .tile.skip .face { border-style: solid; border-color: rgba(233, 165, 127, 0.55); }
 .tile.skip .tname { color: var(--note); }
-.tile.skip:hover .face { border-color: var(--note); }
+/* 마우스를 올린 얼굴: 어떤 상태든 같은 흰 테두리. 금색은 예정에만 쓴다(테두리 색은 상태 그대로 둔다). */
+.tile:hover .face { box-shadow: 0 0 0 2px var(--ink); }
+.tile:hover .face img { filter: brightness(1.12); }
+.tile.off:hover .face img { filter: grayscale(0.7); opacity: 0.6; }
+.tile.off:hover .face .fc.none { opacity: 0.85; }
+.tile.off:not(.skip):hover .tname { color: var(--ink); }
 
 /* 결과 */
 .headline { display: flex; align-items: baseline; gap: 6px; }
@@ -241,7 +235,7 @@ h4 { margin: 16px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink2); 
 .formed .fc { width: 34px; height: 34px; border-radius: 4px; }
 .formed .m:first-child > span { font-weight: 600; }
 .formed .m.pl > span { color: var(--gold); }
-.formed .m.pl .fc { outline: 1px dashed var(--gold); outline-offset: 1px; }
+.formed .m.pl .fc { outline: 1px solid var(--gold); outline-offset: 1px; }
 .formed b { text-align: right; font-family: var(--num); font-size: 18px; font-weight: 600; color: var(--gold); }
 
 .rest { margin: 14px 0 0; display: grid; gap: 8px; }
@@ -415,9 +409,10 @@ td.n { font-family: var(--num); font-size: 15px; font-weight: 600; }
 .dtiles.sk .tile.on .face { border-color: var(--note); box-shadow: 0 0 0 1px var(--note); }
 .dtiles.sk .tile.on .face img { filter: grayscale(0.6); }
 .dtiles.sk .tile.on .tname { color: var(--note); font-weight: 600; }
+.dtiles .tile.on:hover .face { box-shadow: 0 0 0 2px var(--ink); }
 /* 안 뽑음 창: 한정 5성이 아니라 고를 수 없는 얼굴 */
 .dtiles .tile.fixed, .dtiles .tile.fixed:hover { opacity: 1; cursor: default; }
-.dtiles .tile.fixed .face, .dtiles .tile.fixed:hover .face { border-color: var(--line); }
+.dtiles .tile.fixed .face, .dtiles .tile.fixed:hover .face { border-color: var(--line); box-shadow: none; }
 .dtiles .tile.fixed .face img, .dtiles .tile.fixed .face .fc.none { filter: grayscale(1); opacity: 0.22; }
 .dtiles .tile.fixed .tname { color: var(--ink3); }
 .fx {

@@ -246,6 +246,11 @@ function setState(p, st) {
 const LEVELS = ['miss', 'plan', 'own'];
 const stepState = (p, dir) => LEVELS[(LEVELS.indexOf(stateOf(p)) + dir + LEVELS.length) % LEVELS.length];
 const STATE_LABEL = { own: '보유', plan: '뽑을 예정', miss: '없음', skip: '안 뽑음' };
+// 판 얼굴의 말풍선(오래 올렸을 때): 지금 상태와, 누르면 무엇이 되는지
+const SHORT_LABEL = { own: '보유', plan: '예정', miss: '없음' };
+const tipOf = (name, p, st) => (st === 'skip'
+  ? `${name} · 안 뽑음\n누르면 안 뽑음 창`
+  : `${name} · ${STATE_LABEL[st]}\n좌클릭 ${SHORT_LABEL[stepState(p, 1)]} · 우클릭 ${SHORT_LABEL[stepState(p, -1)]}`);
 
 const face = (name) => {
   const id = ICON[name];
@@ -291,12 +296,6 @@ function compute() {
 
 const $ = (id) => document.getElementById(id);
 
-// 마우스 그림(왼쪽 또는 오른쪽 단추를 칠한다)
-const mouse = (side) => `<svg class="ms" viewBox="0 0 12 17" aria-hidden="true">
-  <path d="${side === 'l' ? 'M6 1 A5 5 0 0 0 1 6 V7.2 H6 Z' : 'M6 1 A5 5 0 0 1 11 6 V7.2 H6 Z'}" fill="currentColor" />
-  <rect x="1" y="1" width="10" height="15" rx="5" fill="none" stroke="currentColor" stroke-width="1.1" />
-  <path d="M1 7.2 H11 M6 1 V7.2" fill="none" stroke="currentColor" stroke-width="1.1" />
-</svg>`;
 // 되살리기 그림(돌아가는 화살표)
 const RELOAD = `<svg class="rl" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8 A5.2 5.2 0 1 1 11.6 4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><path d="M12.3 1.4 L12 4.6 L8.8 4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
 
@@ -327,10 +326,6 @@ $('app').innerHTML = `
           <button class="sw" id="allSwitch" type="button" role="switch" aria-checked="true"><span class="swlabel">전체</span><span class="track"><span class="knob"></span></span></button>
           ${Object.keys(GROUP_POOLS).map((g) => `<button class="sw" id="${g}Switch" data-group="${g}" type="button" role="switch" aria-checked="true"><span class="swlabel">${GROUP_LABEL[g]}</span><span class="track"><span class="knob"></span></span></button>`).join('')}
         </div>
-      </div>
-      <div class="legend">
-        <span class="chain"><i class="sv miss"></i>없음<em>→</em><i class="sv plan"></i>뽑을 예정<em>→</em><i class="sv own"></i>보유</span>
-        <span class="how">얼굴을 ${mouse('l')} 누르면 → 한 칸, ${mouse('r')} 우클릭하면 ← 한 칸</span>
       </div>
       <div class="setrows">
         <button class="btn" id="fatBtn" type="button">피로도</button>
@@ -389,8 +384,8 @@ function boardHtml(c) {
     const off = c.off.has(p);
     const st = sk ? 'skip' : pl ? 'plan' : off ? 'miss' : 'own';
     const attr = sk ? 'data-skipopen="1"' : `data-own="${esc(p)}" aria-pressed="${st === 'own'}"`;
-    return `<button type="button" class="tile${off ? ' off' : ''}${sk ? ' skip' : ''}${pl ? ' plan' : ''}" ${attr} data-fid="b:${esc(name)}" title="${esc(name)} · ${STATE_LABEL[st]}">
-      <span class="face">${face(name)}${gradeMark(p)}${c.twice.has(p) ? '<i class="x2">×2</i>' : ''}${sk ? '<i class="xk" aria-hidden="true">✕</i>' : ''}</span>
+    return `<button type="button" class="tile${off ? ' off' : ''}${sk ? ' skip' : ''}${pl ? ' plan' : ''}" ${attr} data-fid="b:${esc(name)}" aria-label="${esc(name)} · ${STATE_LABEL[st]}" title="${esc(tipOf(name, p, st))}">
+      <span class="face">${face(name)}${gradeMark(p)}${pl ? '<i class="xp">예정</i>' : ''}${c.twice.has(p) ? '<i class="x2">×2</i>' : ''}${sk ? '<i class="xk" aria-hidden="true">✕</i>' : ''}</span>
       <span class="tname">${esc(name)}</span>
     </button>`;
   };
