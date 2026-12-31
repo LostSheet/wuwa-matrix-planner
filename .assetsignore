@@ -1,0 +1,11 @@
+# 공개 페이지에 올릴 것만 고른다(나머지는 모두 뺀다). 앱 파일을 새로 만들면 여기에도 더한다.
+/*
+!/index.html
+!/style.css
+!/app.js
+!/alts.js
+!/bundles.js
+!/data.js
+!/parse.js
+!/solver.js
+!/img

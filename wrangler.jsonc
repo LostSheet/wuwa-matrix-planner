@@ -1,0 +1,8 @@
+{
+  // Cloudflare에 정적 파일만 올린다. 올라가는 파일은 .assetsignore 에서 고른다. 빌드 없음, 배포는 npx wrangler deploy
+  "name": "wuwa-matrix-planner",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
